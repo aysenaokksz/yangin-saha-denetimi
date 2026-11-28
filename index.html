@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yangın Saha Denetimi</title>
 <meta name="theme-color" content="#d62718"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,15 +25,15 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margi
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #2a7fff;outline-offset:2px}
-.top{position:sticky;top:0;z-index:20;background:var(--red);color:#fff;padding:10px max(4vw,14px);display:flex;align-items:center;gap:10px;min-height:56px}
+.top{position:sticky;top:0;z-index:20;background:var(--red);color:#fff;padding:env(safe-area-inset-top) max(4vw,14px,env(safe-area-inset-right)) 0 max(4vw,14px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px;height:calc(56px + env(safe-area-inset-top))}
 .top .logo{width:30px;height:30px;flex:none}
-.top .tt{flex:1;display:flex;flex-direction:column}
-.top .tt b{font:700 21px/1.05 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.top .tt{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.top .tt b{font:700 clamp(18px,4.6vw,22px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .tt span{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sync{font-size:12px;background:rgba(0,0,0,.22);padding:4px 9px;border-radius:99px;white-space:nowrap}
+.sync{font-size:12px;background:rgba(0,0,0,.22);padding:4px 9px;border-radius:99px;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis;flex:none}
 .ib{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;min-width:44px;height:44px;display:grid;place-items:center;padding:0 10px;font-weight:600}
 .ib svg{width:22px;height:22px}
-main{max-width:1100px;margin:0 auto;padding:16px max(3vw,12px) 120px}
+main{max-width:1100px;margin:0 auto;padding:16px max(3vw,12px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(3vw,12px,env(safe-area-inset-left))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .btn{border:0;border-radius:12px;min-height:48px;padding:0 18px;font-weight:700;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;gap:8px;justify-content:center}
@@ -48,7 +48,7 @@ main{max-width:1100px;margin:0 auto;padding:16px max(3vw,12px) 120px}
 .bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line)}
 .bar i{display:block;height:100%}
 .bar .u{background:var(--grn)}.bar .d{background:var(--red)}.bar .k{background:var(--yel)}.bar .y{background:var(--gry)}
-.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sc{border-radius:12px;padding:10px 12px;background:var(--card);border:1px solid var(--line)}
 .sc b{display:block;font:700 clamp(26px,6vw,38px)/1 "Barlow Condensed",sans-serif}
 .sc span{font-size:13px;color:var(--mut)}
@@ -69,7 +69,7 @@ textarea.i{min-height:72px;resize:vertical}
 .sec .bar{height:7px;margin-top:6px}
 .sec .pc{font:700 20px "Barlow Condensed";text-align:right;white-space:nowrap}
 .sec .pc small{display:block;font:500 12px Barlow;color:var(--mut)}
-.shead{position:sticky;top:56px;z-index:15;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.shead{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:15;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .shead h2{font-size:clamp(24px,5vw,32px)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-top:8px}
 .chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
@@ -101,8 +101,12 @@ details.dy p{margin:6px 0 0;font-size:14px;background:var(--bg);border-radius:10
 .phb svg{width:24px;height:24px}
 .tm{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
 .tm.g{background:var(--D);color:var(--Di)}.tm.y{background:var(--K);color:var(--Ki)}.tm.v{background:var(--Y);color:var(--Yi)}.tm.t{background:var(--U);color:var(--Ui)}
-.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
-.nav a{flex:1}
+.nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:18px}
+.nav a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:6px 14px;border-radius:12px;text-decoration:none;font-weight:700;line-height:1.2}
+.nav a small{font-weight:500;font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .p{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}.nav .n{background:var(--red);color:#fff;text-align:right}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.acts>*{width:100%;text-decoration:none}
+.shead .row{flex-wrap:nowrap;align-items:flex-start}.shead .kp{flex:none;min-height:40px;padding:0 14px;text-decoration:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d2125;color:#fff;padding:12px 16px;border-radius:12px;z-index:60;display:flex;gap:12px;align-items:center;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .toast button{background:none;border:0;color:#ffd666;font-weight:700;min-height:36px}
 .ov{position:fixed;inset:0;background:rgba(10,12,14,.72);z-index:50;display:grid;place-items:center;padding:16px}
@@ -117,8 +121,11 @@ details.dy p{margin:6px 0 0;font-size:14px;background:var(--bg);border-radius:10
 .fl{display:grid;gap:10px}
 .fi{display:grid;gap:4px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
-@media(min-width:760px){.score{grid-template-columns:repeat(8,minmax(0,1fr))}.sc.big{grid-column:span 2}}
-@media(max-width:420px){.st{grid-template-columns:repeat(2,minmax(0,1fr))}.score{grid-template-columns:repeat(2,minmax(0,1fr))}.sc.big{grid-column:span 2}}
+@media(min-width:600px){.score{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1000px){.score{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:520px){.st{grid-template-columns:repeat(2,minmax(0,1fr))}.acts{grid-template-columns:1fr 1fr}.acts>:first-child{grid-column:span 2}.sec{grid-template-columns:36px minmax(0,1fr) auto;padding:10px}.sec .n{width:34px;height:34px;font-size:16px}.top .tt span{display:none}}
+@media(max-width:360px){.sync{display:none}.sc b{font-size:26px}.acts .btn{padding:0 8px;font-size:15px;gap:5px;white-space:nowrap}.acts .btn svg{width:18px;height:18px}}
+@media(max-height:520px) and (orientation:landscape){.shead{position:static}}
 @media(prefers-reduced-motion:no-preference){.st button{transition:background .15s,border-color .15s}}
 </style>
 </head>
@@ -229,7 +236,7 @@ function viewCover(){const a=cur();const c=stats(a);header(a.firma||'İsimsiz de
  </section>
  <div style="margin:12px 0 4px">${barHTML(c)}</div>
  <div class="legend"><span><i style="background:var(--grn)"></i>Uygun</span><span><i style="background:var(--red)"></i>Uygun değil</span><span><i style="background:var(--yel)"></i>Kısmen</span><span><i style="background:var(--gry)"></i>Uygulaması yok</span><span>Oran = Uygun ÷ (Uygun + Uygun değil + Kısmen)</span></div>
- <div class="row" style="margin:16px 0"><a class="btn red" href="#bulgular" style="text-decoration:none">Uygunsuzluklar (${c.D+c.K})</a><button class="btn ghost" id="xls">${ICON.xls}Excel indir</button><button class="btn ghost" id="rep">${ICON.doc}Rapor indir</button></div>
+ <div class="acts"><a class="btn red" href="#bulgular">Uygunsuzluklar (${c.D+c.K})</a><button class="btn ghost" id="xls">${ICON.xls}Excel indir</button><button class="btn ghost" id="rep">${ICON.doc}Rapor indir</button></div>
  <details class="card" ${a.firma?'':'open'} style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Denetim bilgileri</summary>
   <div class="form" style="margin-top:12px">${FIELDS.map(([k,l,t])=>`<label class="f">${l}<input class="i" data-f="${k}" type="${t||'text'}" value="${esc(a[k])}"></label>`).join('')}</div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="del">Denetimi sil</button></div></details>
@@ -249,11 +256,11 @@ function viewCover(){const a=cur();const c=stats(a);header(a.firma||'İsimsiz de
 
 let pendingScroll=null,secFilter='all';
 function viewSection(n){const a=cur(),s=SECS[n-1];const k=stats(a,n);header(a.firma||'İsimsiz denetim',`Bölüm ${n}/${SECS.length}`);
- app.innerHTML=`<div class="shead"><div class="row" style="justify-content:space-between"><h2>${n}. ${esc(s.name)}</h2><a href="#kapak" class="btn ghost" style="min-height:40px;text-decoration:none">Kapak</a></div>
+ app.innerHTML=`<div class="shead"><div class="row" style="justify-content:space-between"><h2>${n}. ${esc(s.name)}</h2><a href="#kapak" class="btn ghost kp">Kapak</a></div>
   <div class="sm mut" id="sp">${k.cev}/${k.tot} cevaplandı · Uygunluk ${pct(k.oran)}</div>
   <div class="chips" role="group" aria-label="Filtre">${[['all','Tümü'],['bos','Cevapsız'],['uyg','Uygunsuz / Kısmen']].map(([v,l])=>`<button class="chip" data-fl="${v}" aria-pressed="${secFilter===v}">${l}</button>`).join('')}</div></div>
  <div id="qs">${s.q.map(q=>qCard(q,a)).join('')}</div>
- <div class="nav">${n>1?`<a class="btn ghost" href="#b${n-1}" style="text-decoration:none">‹ ${esc(SECS[n-2].name)}</a>`:'<span></span>'}${n<SECS.length?`<a class="btn red" href="#b${n+1}" style="text-decoration:none">${esc(SECS[n].name)} ›</a>`:`<a class="btn red" href="#kapak" style="text-decoration:none">Kapağa dön</a>`}</div>`;
+ <div class="nav">${n>1?`<a class="p" href="#b${n-1}">‹ Önceki<small>${n-1}. ${esc(SECS[n-2].name)}</small></a>`:'<span></span>'}${n<SECS.length?`<a class="n" href="#b${n+1}">Sonraki ›<small>${n+1}. ${esc(SECS[n].name)}</small></a>`:`<a class="n" href="#kapak">Kapağa dön<small>Tüm bölümler</small></a>`}</div>`;
  app.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{secFilter=b.dataset.fl;app.querySelectorAll('[data-fl]').forEach(x=>x.setAttribute('aria-pressed',x===b));applyFilter()});
  bindQs(app.querySelector('#qs'),a);applyFilter();
  if(pendingScroll){const el=document.getElementById('q'+pendingScroll.replace('.','_'));pendingScroll=null;if(el){el.scrollIntoView({block:'start'});return}}window.scrollTo(0,0)}
