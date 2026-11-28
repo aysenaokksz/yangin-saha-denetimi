@@ -126,6 +126,30 @@ details.dy p{margin:6px 0 0;font-size:14px;background:var(--bg);border-radius:10
 @media(max-width:520px){.st{grid-template-columns:repeat(2,minmax(0,1fr))}.acts{grid-template-columns:1fr 1fr}.acts>:first-child{grid-column:span 2}.sec{grid-template-columns:36px minmax(0,1fr) auto;padding:10px}.sec .n{width:34px;height:34px;font-size:16px}.top .tt span{display:none}}
 @media(max-width:360px){.sync{display:none}.sc b{font-size:26px}.acts .btn{padding:0 8px;font-size:15px;gap:5px;white-space:nowrap}.acts .btn svg{width:18px;height:18px}}
 @media(max-height:520px) and (orientation:landscape){.shead{position:static}}
+.ed{position:fixed;inset:0;z-index:45;background:#0d0f11;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.ed-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;min-height:58px}
+.ed-top b{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-b{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#2a2f35;color:#fff;font-weight:700;flex:none}
+.ed-ok{background:var(--red)}
+.ed-stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;touch-action:none}
+.ed-wrap{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.ed-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ed-crop{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.6);cursor:move;touch-action:none;background-image:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px);background-size:33.33% 33.33%}
+.ed-crop i{position:absolute;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--red)}
+.ed-crop i[data-h=tl]{left:-15px;top:-15px;cursor:nwse-resize}.ed-crop i[data-h=tr]{right:-15px;top:-15px;cursor:nesw-resize}.ed-crop i[data-h=bl]{left:-15px;bottom:-15px;cursor:nesw-resize}.ed-crop i[data-h=br]{right:-15px;bottom:-15px;cursor:nwse-resize}
+.ed-opts{display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 12px;flex-wrap:wrap}
+.ed-hint{font-size:13px;color:#b9c0c7;flex-basis:100%;text-align:center}
+.ed-sep{width:1px;height:26px;background:#3a4047}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid #3a4047;padding:0}
+.sw[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+.sz{min-height:36px;padding:0 12px;border-radius:99px;border:1.5px solid #3a4047;background:none;color:#fff;font-weight:600;font-size:14px}
+.sz[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+.ed-tools{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 10px;justify-content:safe center;scrollbar-width:none}
+.ed-t{flex:none;width:60px;min-height:58px;border-radius:12px;border:0;background:#1f2328;color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:600;padding:6px 2px}
+.ed-t svg{width:22px;height:22px}
+.ed-t[aria-pressed=true]{background:#fff;color:#111}
+@media(min-width:900px){.ed-t{width:72px}}
+@media(max-width:600px){.ed-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}.ed-t{width:auto;min-height:52px}.sw{width:30px;height:30px}.ed-opts{gap:8px;padding:6px 10px}}
 @media(prefers-reduced-motion:no-preference){.st button{transition:background .15s,border-color .15s}}
 </style>
 </head>
@@ -294,19 +318,105 @@ function bindQs(root,a){root.addEventListener('click',e=>{const el=e.target.clos
  root.addEventListener('input',e=>{const f=e.target.closest('[data-k]');if(!f)return;const el=f.closest('.q');const r=ans(a,el.dataset.no);r[f.dataset.k]=f.value;cleanAns(a,el.dataset.no);touch();if(f.dataset.k==='d')refreshCard(el,a)})}
 function cleanAns(a,no){const r=a.ans[no];if(!r)return;for(const k of Object.keys(r))if(r[k]===''||r[k]==null||(Array.isArray(r[k])&&!r[k].length))delete r[k];if(!Object.keys(r).length)delete a.ans[no]}
 
+
+/* ---------- fotoğraf düzenleyici: döndür, kırp, işaretle ---------- */
+const ED_MAX=1600;
+const EDI={rotl:'<path d="M4 4v6h6"/><path d="M4.5 10A8 8 0 1 1 6 16.5"/>',rotr:'<path d="M20 4v6h-6"/><path d="M19.5 10A8 8 0 1 0 18 16.5"/>',crop:'<path d="M6 2v16h16"/><path d="M2 6h16v16"/>',pen:'<path d="M3 21l3.5-1 12-12-2.5-2.5-12 12z"/><path d="M14.5 5.5 17 8"/>',arrow:'<path d="M5 19 19 5"/><path d="M10 5h9v9"/>',rect:'<rect x="4" y="6" width="16" height="12" rx="1"/>',circle:'<circle cx="12" cy="12" r="8"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'};
+const EDT=[['rotl','Sola'],['rotr','Sağa'],['crop','Kırp'],['pen','Kalem'],['arrow','Ok'],['rect','Kare'],['circle','Daire'],['text','Yazı'],['undo','Geri al']];
+const EDC=['#ff2d20','#ffd400','#22c55e','#2a7fff','#ffffff','#111111'];
+async function loadImg(src){let url,rev=false;
+ if(src instanceof Blob){url=URL.createObjectURL(src);rev=true}else if(String(src).startsWith('data:')){url=src}else{const b=await (await fetch(src)).blob();url=URL.createObjectURL(b);rev=true}
+ try{return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=url})}finally{if(rev)setTimeout(()=>URL.revokeObjectURL(url),1000)}}
+function askText(){return new Promise(res=>{dialog(`<h3 style="font-size:22px">Fotoğrafa yazı ekle</h3><input class="i" id="edTx" maxlength="80" placeholder="Örn. Yangın tüpü eksik"><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-x>Vazgeç</button><button class="btn red" data-ok>Ekle</button></div>`,(o,close)=>{
+ const inp=o.querySelector('#edTx');setTimeout(()=>inp.focus(),50);const done=v=>{close();res(v)};
+ o.querySelector('[data-x]').onclick=()=>done('');o.querySelector('[data-ok]').onclick=()=>done(inp.value.trim());inp.onkeydown=e=>{if(e.key==='Enter')done(inp.value.trim())}})})}
+async function editImage(src){let img;try{img=await loadImg(src)}catch(e){toast('Fotoğraf açılamadı');return null}
+ const sc=Math.min(1,ED_MAX/Math.max(img.naturalWidth,img.naturalHeight));
+ return new Promise(resolve=>{
+ const ov=document.createElement('div');ov.className='ed';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Fotoğrafı düzenle');
+ ov.innerHTML=`<div class="ed-top"><button class="ed-b" data-a="cancel">Vazgeç</button><b>Fotoğrafı düzenle</b><button class="ed-b ed-ok" data-a="save">Kaydet</button></div>
+ <div class="ed-stage"><div class="ed-wrap"><canvas class="ed-view"></canvas><canvas class="ed-tmp"></canvas><div class="ed-crop" hidden><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div></div></div>
+ <div class="ed-opts" data-o="draw">${EDC.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="Renk ${i+1}" aria-pressed="${i===0}"></button>`).join('')}<span class="ed-sep"></span>${[['İnce',0],['Orta',1],['Kalın',2]].map(([l,v])=>`<button class="sz" data-s="${v}" aria-pressed="${v===1}">${l}</button>`).join('')}</div>
+ <div class="ed-opts" data-o="crop" hidden><span class="ed-hint">Köşelerden sürükleyerek alanı seçin</span><button class="ed-b" data-a="cropno">İptal</button><button class="ed-b ed-ok" data-a="cropok">Kırpmayı uygula</button></div>
+ <div class="ed-tools">${EDT.map(([k,l])=>`<button class="ed-t" data-t="${k}" aria-pressed="${k==='pen'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${EDI[k]}</svg>${l}</button>`).join('')}</div>`;
+ layer.appendChild(ov);document.body.style.overflow='hidden';
+ const stage=ov.querySelector('.ed-stage'),wrap=ov.querySelector('.ed-wrap'),view=ov.querySelector('.ed-view'),tmp=ov.querySelector('.ed-tmp'),box=ov.querySelector('.ed-crop');
+ view.width=Math.round(img.naturalWidth*sc);view.height=Math.round(img.naturalHeight*sc);view.getContext('2d').drawImage(img,0,0,view.width,view.height);
+ let tool='pen',color=EDC[0],size=1,undo=[],changed=false,scale=1,crop=null,drag=null;
+ const ctx=()=>view.getContext('2d');const unit=()=>Math.max(view.width,view.height)/1000;
+ function fit(){const r=stage.getBoundingClientRect();const pad=16;scale=Math.min((r.width-pad)/view.width,(r.height-pad)/view.height);
+  wrap.style.width=view.width*scale+'px';wrap.style.height=view.height*scale+'px';tmp.width=view.width;tmp.height=view.height;if(crop)placeBox()}
+ function snap(){const c=document.createElement('canvas');c.width=view.width;c.height=view.height;c.getContext('2d').drawImage(view,0,0);undo.push(c);if(undo.length>12)undo.shift();changed=true}
+ function setCanvas(c){view.width=c.width;view.height=c.height;ctx().drawImage(c,0,0);fit()}
+ function rotate(d){snap();const c=document.createElement('canvas');c.width=view.height;c.height=view.width;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(d*Math.PI/2);x.drawImage(view,-view.width/2,-view.height/2);setCanvas(c)}
+ function pt(e){const r=view.getBoundingClientRect();return{x:(e.clientX-r.left)*view.width/r.width,y:(e.clientY-r.top)*view.height/r.height}}
+ function lw(){return [4,8,14][size]*unit()}
+ function shape(x,a,b){x.strokeStyle=color;x.fillStyle=color;x.lineWidth=lw();x.lineCap='round';x.lineJoin='round';x.beginPath();
+  if(tool==='rect'){x.strokeRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y));return}
+  if(tool==='circle'){x.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.abs(b.x-a.x)/2||1,Math.abs(b.y-a.y)/2||1,0,0,Math.PI*2);x.stroke();return}
+  if(tool==='arrow'){const an=Math.atan2(b.y-a.y,b.x-a.x),h=Math.max(lw()*3.5,22*unit());x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+   x.beginPath();x.moveTo(b.x,b.y);x.lineTo(b.x-h*Math.cos(an-0.45),b.y-h*Math.sin(an-0.45));x.lineTo(b.x-h*Math.cos(an+0.45),b.y-h*Math.sin(an+0.45));x.closePath();x.fill()}}
+ async function addText(p){const t=await askText();if(!t)return;snap();const x=ctx();const fs=[30,46,66][size]*unit();x.font=`700 ${fs}px Barlow,Arial,sans-serif`;x.textBaseline='middle';x.lineJoin='round';
+  x.lineWidth=fs/6;x.strokeStyle=(color==='#111111'||color==='#2a7fff')?'#ffffff':'#000000';x.strokeText(t,p.x,p.y);x.fillStyle=color;x.fillText(t,p.x,p.y)}
+ /* kırpma */
+ function placeBox(){box.style.left=crop.x*scale+'px';box.style.top=crop.y*scale+'px';box.style.width=crop.w*scale+'px';box.style.height=crop.h*scale+'px'}
+ function startCrop(){crop={x:view.width*.08,y:view.height*.08,w:view.width*.84,h:view.height*.84};box.hidden=false;placeBox();showOpts('crop')}
+ function endCrop(){crop=null;box.hidden=true;showOpts(isDraw(tool)?'draw':null)}
+ box.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();box.setPointerCapture(e.pointerId);drag={h:e.target.dataset.h||'move',p:pt(e),c:{...crop}}});
+ box.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y,c={...drag.c},m=40*unit(),W=view.width,H=view.height;
+  if(drag.h==='move'){c.x=Math.min(Math.max(0,c.x+dx),W-c.w);c.y=Math.min(Math.max(0,c.y+dy),H-c.h)}
+  else{let x1=c.x,y1=c.y,x2=c.x+c.w,y2=c.y+c.h;if(drag.h.includes('l'))x1=Math.min(Math.max(0,x1+dx),x2-m);if(drag.h.includes('r'))x2=Math.max(Math.min(W,x2+dx),x1+m);
+   if(drag.h.includes('t'))y1=Math.min(Math.max(0,y1+dy),y2-m);if(drag.h.includes('b'))y2=Math.max(Math.min(H,y2+dy),y1+m);c.x=x1;c.y=y1;c.w=x2-x1;c.h=y2-y1}
+  crop=c;placeBox()});
+ const endDrag=()=>{drag=null};box.addEventListener('pointerup',endDrag);box.addEventListener('pointercancel',endDrag);
+ function applyCrop(){snap();const c=document.createElement('canvas');c.width=Math.round(crop.w);c.height=Math.round(crop.h);c.getContext('2d').drawImage(view,crop.x,crop.y,crop.w,crop.h,0,0,c.width,c.height);endCrop();setCanvas(c)}
+ /* çizim */
+ const isDraw=t=>['pen','arrow','rect','circle','text'].includes(t);
+ let st=null;
+ view.parentElement.addEventListener('pointerdown',e=>{if(crop||!isDraw(tool))return;e.preventDefault();const p=pt(e);
+  if(tool==='text'){addText(p);return}
+  wrap.setPointerCapture(e.pointerId);st={a:p,last:p};if(tool==='pen'){snap();const x=ctx();x.strokeStyle=color;x.lineWidth=lw();x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+.01,p.y);x.stroke()}});
+ wrap.addEventListener('pointermove',e=>{if(!st)return;const p=pt(e);
+  if(tool==='pen'){const x=ctx();x.beginPath();x.moveTo(st.last.x,st.last.y);x.lineTo(p.x,p.y);x.stroke();st.last=p}
+  else{const x=tmp.getContext('2d');x.clearRect(0,0,tmp.width,tmp.height);shape(x,st.a,p);st.last=p}});
+ const finish=()=>{if(!st)return;if(tool!=='pen'){tmp.getContext('2d').clearRect(0,0,tmp.width,tmp.height);if(Math.hypot(st.last.x-st.a.x,st.last.y-st.a.y)>4){snap();shape(ctx(),st.a,st.last)}}st=null};
+ wrap.addEventListener('pointerup',finish);wrap.addEventListener('pointercancel',finish);
+ /* araç çubuğu */
+ function showOpts(k){ov.querySelectorAll('[data-o]').forEach(o=>o.hidden=o.dataset.o!==k)}
+ function setTool(t){tool=t;ov.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));wrap.style.cursor=isDraw(t)?'crosshair':'default';showOpts(isDraw(t)?'draw':null)}
+ ov.querySelector('.ed-tools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
+  if(crop&&t!=='crop')endCrop();
+  if(t==='rotl')return rotate(-1);if(t==='rotr')return rotate(1);
+  if(t==='undo'){const c=undo.pop();if(c)setCanvas(c);else toast('Geri alınacak işlem yok');changed=undo.length>0||changed;return}
+  if(t==='crop'){if(crop)endCrop();else{ov.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));startCrop()}return}
+  setTool(t)});
+ ov.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{color=b.dataset.c;ov.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ ov.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{size=+b.dataset.s;ov.querySelectorAll('.sz').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ function close(v){window.removeEventListener('resize',fit);document.removeEventListener('keydown',key);document.body.style.overflow='';ov.remove();resolve(v)}
+ const key=e=>{if(e.key==='Escape'&&!layer.querySelector('.ov'))cancel()};document.addEventListener('keydown',key);
+ function cancel(){if(changed)confirmBox('Değişiklikler kaydedilmeden çıkılsın mı?','Çık',()=>close(null));else close(null)}
+ ov.querySelector('[data-a=cancel]').onclick=cancel;
+ ov.querySelector('[data-a=cropno]').onclick=()=>{endCrop();setTool(tool==='crop'?'pen':tool)};
+ ov.querySelector('[data-a=cropok]').onclick=()=>{applyCrop();setTool('pen')};
+ ov.querySelector('[data-a=save]').onclick=()=>{if(crop)applyCrop();view.toBlob(b=>close(b),'image/jpeg',.86)};
+ window.addEventListener('resize',fit);requestAnimationFrame(fit);setTool('pen')})}
+
 /* ---------- fotoğraf ---------- */
 const camIn=document.getElementById('camIn'),galIn=document.getElementById('galIn');
 function canPhoto(){return true}
 async function shrink(file,max,q){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
  const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',q))}finally{URL.revokeObjectURL(url)}}
-async function onFiles(files){if(!photoTarget||!files.length)return;const {el,no}=photoTarget;const a=cur();setSync('Fotoğraf yükleniyor…');
- for(const f of files){try{let p;{const b=await shrink(f,1400,.72);p={url:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})}}
-   const r=ans(a,no);(r.ph||(r.ph=[])).push(p);touch()}catch(e){toast('Fotoğraf eklenemedi'+(e&&e.code?' ('+e.code+')':''))}}
- const fresh=document.createElement('div');fresh.innerHTML=qCard(QS.find(q=>q.no===no),a);const nel=fresh.firstElementChild;el.replaceWith(nel);setMore(nel,true);photoTarget=null}
+const blobURL=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
+async function storePhoto(b){const s=await shrink(b,1400,.72);return {url:await blobURL(s)}}
+async function onFiles(files){if(!photoTarget||!files.length)return;const {el,no}=photoTarget;photoTarget=null;const a=cur();
+ for(const f of files){const ed=await editImage(f);if(!ed)continue;setSync('Fotoğraf kaydediliyor…');
+  try{const p=await storePhoto(ed);const r=ans(a,no);(r.ph||(r.ph=[])).push(p);touch()}catch(e){setSync('Kaydedilemedi');toast('Fotoğraf eklenemedi'+(e&&e.code?' ('+e.code+')':''))}}
+ rerenderCard(a,no)}
+function rerenderCard(a,no){const f=document.createElement('div');f.innerHTML=qCard(QS.find(q=>q.no===no),a);const n=f.firstElementChild;const old=document.getElementById(n.id);if(old){old.replaceWith(n);setMore(n,true)}}
 camIn.onchange=()=>{onFiles([...camIn.files]);camIn.value=''};galIn.onchange=()=>{onFiles([...galIn.files]);galIn.value=''};
-function lightbox(a,no,i,el){const r=a.ans[no];const p=r.ph[i];dialog(`<div class="lb"><img src="${esc(p.url)}" alt="Fotoğraf"></div><div class="row" style="justify-content:space-between"><button class="btn ghost" data-del>Fotoğrafı sil</button><button class="btn" data-x>Kapat</button></div>`,(o,close)=>{
- o.querySelector('[data-x]').onclick=close;o.querySelector('[data-del]').onclick=()=>{close();const rem=r.ph.splice(i,1)[0];cleanAns(a,no);touch();
+function lightbox(a,no,i,el){const r=a.ans[no];const p=r.ph[i];dialog(`<div class="lb"><img src="${esc(p.url)}" alt="Fotoğraf"></div><div class="row" style="justify-content:space-between"><button class="btn ghost" data-del>Sil</button><span class="row"><button class="btn ghost" data-ed>Düzenle</button><button class="btn" data-x>Kapat</button></span></div>`,(o,close)=>{
+ o.querySelector('[data-x]').onclick=close;o.querySelector('[data-ed]').onclick=async()=>{close();const ed=await editImage(p.url);if(!ed)return;setSync('Fotoğraf kaydediliyor…');try{const np=await storePhoto(ed);const k=r.ph.indexOf(p);if(k>=0)r.ph[k]=np;else (r.ph||(r.ph=[])).push(np);touch();rerenderCard(a,no)}catch(e){setSync('Kaydedilemedi');toast('Fotoğraf kaydedilemedi')}};o.querySelector('[data-del]').onclick=()=>{close();const rem=r.ph.splice(i,1)[0];cleanAns(a,no);touch();
   const re=()=>{const f=document.createElement('div');f.innerHTML=qCard(QS.find(q=>q.no===no),a);const n=f.firstElementChild;const old=document.getElementById(n.id);if(old){old.replaceWith(n);setMore(n,true)}};re();
   toast('Fotoğraf silindi','Geri al',()=>{const rr=ans(a,no);(rr.ph||(rr.ph=[])).splice(i,0,rem);touch();re()})}})}
 
