@@ -175,6 +175,26 @@ details.dy p{margin:6px 0 0;font-size:14px;background:var(--bg);border-radius:10
 .flx{flex:none;width:48px;border:0;border-left:1px solid var(--line);background:none;font-size:24px;color:var(--mut)}
 .flb{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px dashed var(--line);border-radius:10px;background:var(--bg);font-weight:700;font-size:14px;color:var(--ink)}.flb svg{width:18px;height:18px}
 body:has(.pbar) .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+.ws{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}.ws .sc span{display:block;line-height:1.25}
+.sc.big2{background:#1d2125;border:0}.sc.big2 b{color:var(--c)}.sc.big2 span{color:#c9cfd6}
+@media(max-width:700px){.ws{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wsd{margin-bottom:12px}.wsd>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 4px}
+.wsg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-bottom:12px}
+.h3s{font-size:20px}
+.topl{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}.topl li{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.3;padding:6px 0;border-top:1px solid var(--line)}.topl li:first-child{border-top:0}
+.topl li span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.topl li i{font-style:normal;font-weight:700;color:var(--Di);white-space:nowrap}
+.lc{padding:10px;margin-bottom:8px;box-shadow:0 6px 16px rgba(0,0,0,.06)}
+.lc .chips{flex:1 1 100%}@media(min-width:900px){.lc{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:10}.lc .chips{flex:1 1 auto}}
+.srt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}.srt select.i{min-height:40px;padding:4px 8px;width:auto;font-size:14px}
+.wps{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
+.wp{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wpm{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 12px;background:none;border:0;text-align:left;color:var(--ink)}
+.wpt b{display:block;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wpt small{display:block;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wpp{font:700 24px/1 "Barlow Condensed",Barlow,system-ui,sans-serif;text-align:right}.wpp small{display:block;font:500 11px Barlow,system-ui,sans-serif;color:var(--mut);margin-top:2px}
+.wpb{grid-column:1/-1}.wpb .bar{height:6px}.wpg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.g{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--Y);color:var(--Yi)}.g.d,.g.x{background:var(--D);color:var(--Di)}.g.k{background:var(--K);color:var(--Ki)}.g.u{background:var(--U);color:var(--Ui)}.g.x{outline:1.5px solid var(--red)}
+.wph{flex:none;width:58px;border:0;border-left:1px solid var(--line);background:var(--bg);font-size:11px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.wph b{font:700 20px "Barlow Condensed",Barlow,sans-serif;color:var(--ink)}
+.hl{display:grid;gap:6px;margin:12px 0;max-height:50vh;overflow:auto}.hi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-align:left;min-height:52px}.hi small{display:block;color:var(--mut);font-size:12px}.hi>b{font:700 22px "Barlow Condensed",Barlow,sans-serif}
 @media(prefers-reduced-motion:no-preference){.st button{transition:background .15s,border-color .15s}}
 </style>
 </head>
@@ -225,7 +245,7 @@ function newAudit(){const id='a'+Date.now().toString(36)+Math.random().toString(
  return {id,firma:'',adres:'',tarih:iso,denetci:'',p:newProfile(),ans:{},created:Date.now(),updated:Date.now()}}
 const cur=()=>audits[curId];
 function stats(a,filterSec){const c={U:0,D:0,K:0,Y:0,bos:0,gec:0,yak:0,tot:0};
- for(const q of QS){if(filterSec&&q.sec!==filterSec)continue;if(!rel(a,q))continue;c.tot++;const r=a.ans[q.no];const s=r&&r.s;if(s)c[s]++;else c.bos++;
+ const rs=relSet(a);for(const q of QS){if(filterSec&&q.sec!==filterSec)continue;if(rs&&!rs.has(q.no))continue;c.tot++;const r=a.ans[q.no];const s=r&&r.s;if(s)c[s]++;else c.bos++;
   const t=term(r);if(t&&t.c==='g')c.gec++;if(t&&t.c==='y')c.yak++}
  c.oran=(c.U+c.D+c.K)?c.U/(c.U+c.D+c.K):null;c.cev=c.tot-c.bos;return c}
 function term(r){if(!r)return null;if(r.s==='U')return{c:'t',t:'Tamamlandı'};if(r.s==='Y')return{c:'v',t:'Uygulanmaz'};
@@ -345,10 +365,10 @@ const QR={ // soru koşulu
  '48.7':x=>!x.T('sivi')||!!x.T('sivi').tank,'48.8':x=>!x.T('sivi')||!!x.T('sivi').dolum,
  '49.2':x=>(x.C('konut')&&x.gt(x.H,30.5))||(x.konutDisi&&x.gt(x.N,50)),'49.3':x=>(x.C('konut')&&x.gt(x.H,30.5))||(x.konutDisi&&x.gt(x.N,50)),
  '50.3':x=>x.c.has('saglikY')||x.c.has('egitim')||x.c.has('konaklama')||x.gt(x.Hx,51.5)||x.c.has('ytehlike')};
-let _rk=null,_rs=null;
-function relSet(a){if(!a||!a.p||a.all)return null;const k=JSON.stringify(a.p);if(k===_rk)return _rs;const x=pctx(a.p);const s=new Set();
+const _rc=new Map();
+function relSet(a){if(!a||!a.p||a.all)return null;const k=JSON.stringify(a.p);if(_rc.has(k))return _rc.get(k);const x=pctx(a.p);const s=new Set();
  for(const q of QS){let ok=true;try{if(SECR[q.sec]&&!SECR[q.sec](x))ok=false;else if(QR[q.no]&&!QR[q.no](x))ok=false}catch(e){ok=true}if(ok)s.add(q.no)}
- _rk=k;_rs=s;return s}
+ if(_rc.size>500)_rc.clear();_rc.set(k,s);return s}
 function rel(a,q){const s=relSet(a);return !s||s.has(q.no)}
 const relQs=(a,sec)=>QS.filter(q=>(!sec||q.sec===sec)&&rel(a,q));
 const visSecs=a=>SECS.filter(s=>s.q.some(q=>rel(a,q)));
@@ -417,22 +437,87 @@ function route(){const h=location.hash.slice(1);
 function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
 function header(t,s){document.getElementById('tTitle').textContent=t;document.getElementById('tSub').textContent=s}
 
-function viewList(){header('Yangın Saha Denetimi','Bina Yangın Yönetmeliği (2026) – '+TOTAL+' soru, '+SECS.length+' bölüm');
- const list=Object.values(audits).sort((a,b)=>b.updated-a.updated);
- app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 class="h2">Denetimler</h2><button class="btn red" id="nw">${ICON.plus}Yeni denetim</button></div>
- ${list.length?`<div class="alist">${list.map(a=>{const c=stats(a);return `<div class="card aud" role="button" tabindex="0" data-id="${esc(a.id)}">
-  <div class="row" style="justify-content:space-between"><h3>${esc(a.firma||'İsimsiz denetim')}</h3><span class="sm mut">${esc(fmtD(a.tarih))}</span></div>
-  <div class="sm mut">${esc(a.denetci||'Denetçi girilmedi')}${a.adres?' · '+esc(a.adres):''}</div>${barHTML(c)}
-  <div class="row sm" style="justify-content:space-between"><span>${c.cev}/${c.tot} cevaplandı</span><span><b>${pct(c.oran)}</b> uygunluk · <b style="color:var(--Di)">${c.D}</b> uygunsuz</span></div></div>`}).join('')}</div>`
- :`<div class="card empty"><h3 style="font-size:26px">Henüz denetim yok</h3><p class="mut">Yeni denetim başlatın; firma bilgilerini girip bölüm bölüm ilerleyin.</p><button class="btn red" id="nw2">${ICON.plus}İlk denetimi başlat</button></div>`}
- <p class="note">Denetimler ve fotoğraflar bu cihazın tarayıcısında saklanır. Başka cihaza taşımak veya yedeklemek için yedek dosyası kullanın.</p><div class="row" style="margin-top:8px"><button class="btn ghost" id="bk">Yedek al</button><button class="btn ghost" id="rs">Yedekten yükle</button></div><p class="note"></p>`;
+/* ---------- işyeri listesi ve istatistikler ---------- */
+let LQ={q:'',f:'all',cls:'',s:'upd',lim:40};
+const trl=s=>String(s||'').trim().toLocaleLowerCase('tr');
+const pcol=v=>v==null?'var(--gry)':v>=.9?'var(--grn)':v>=.75?'var(--yel)':'var(--red)';
+function wpGroups(){const g=new Map();for(const a of Object.values(audits)){const k=trl(a.firma)||('#'+a.id);if(!g.has(k))g.set(k,[]);g.get(k).push(a)}
+ return [...g.values()].map(l=>{l.sort((x,y)=>(y.tarih||'').localeCompare(x.tarih||'')||y.updated-x.updated);const a=l[0];return {a,list:l,c:stats(a),upd:Math.max(...l.map(x=>x.updated))}})}
+function wpStats(G){const s={n:G.length,aud:0,done:0,D:0,K:0,gec:0,gecW:0,yak:0,sum:0,cnt:0,band:[0,0,0,0,0],cls:{},top:{},ay:0};
+ const ym=new Date().toISOString().slice(0,7);
+ for(const g of G){const c=g.c,a=g.a;s.aud+=g.list.length;s.ay+=g.list.filter(x=>(x.tarih||'').startsWith(ym)).length;
+  if(c.bos===0&&c.tot)s.done++;s.D+=c.D;s.K+=c.K;s.gec+=c.gec;if(c.gec)s.gecW++;s.yak+=c.yak;
+  if(c.oran!=null){s.sum+=c.oran;s.cnt++;s.band[c.oran>=.9?0:c.oran>=.75?1:c.oran>=.5?2:3]++}else s.band[4]++;
+  for(const k of (a.p&&a.p.cls)||[])s.cls[k]=(s.cls[k]||0)+1;
+  for(const q of relQs(a)){const r=a.ans[q.no];if(r&&(r.s==='D'||r.s==='K'))s.top[q.no]=(s.top[q.no]||0)+1}}
+ s.avg=s.cnt?s.sum/s.cnt:null;s.topL=Object.entries(s.top).sort((x,y)=>y[1]-x[1]).slice(0,8).map(([no,n])=>({q:QS.find(q=>q.no===no),n}));return s}
+function wpFilter(G){const t=trl(LQ.q);let L=G.filter(g=>{const a=g.a,c=g.c;
+  if(t&&!trl([a.firma,a.adres,a.denetci,...((a.p&&a.p.cls)||[]).map(k=>(CLS.find(x=>x[0]===k)||[,''])[1])].join(' ')).includes(t))return false;
+  if(LQ.cls&&!((a.p&&a.p.cls)||[]).includes(LQ.cls))return false;
+  if(LQ.f==='gec')return c.gec>0;if(LQ.f==='uyg')return c.D+c.K>0;if(LQ.f==='dev')return c.bos>0;if(LQ.f==='tam')return c.bos===0&&c.tot>0;return true});
+ const S={upd:(x,y)=>y.upd-x.upd,ad:(x,y)=>trl(x.a.firma).localeCompare(trl(y.a.firma),'tr'),tar:(x,y)=>(y.a.tarih||'').localeCompare(x.a.tarih||''),
+  dus:(x,y)=>(x.c.oran??2)-(y.c.oran??2),uyg:(x,y)=>(y.c.D+y.c.K)-(x.c.D+x.c.K),gec:(x,y)=>y.c.gec-x.c.gec||y.c.yak-x.c.yak};
+ return L.sort(S[LQ.s]||S.upd)}
+function wpRow(g){const a=g.a,c=g.c;const cl=((a.p&&a.p.cls)||[]).map(k=>(CLS.find(x=>x[0]===k)||[,''])[1].split(' (')[0]).join(', ');
+ return `<div class="wp" data-id="${esc(a.id)}"><button type="button" class="wpm" data-open="${esc(a.id)}">
+  <span class="wpt"><b>${esc(a.firma||'İsimsiz işyeri')}</b><small>${esc(fmtD(a.tarih))}${cl?' · '+esc(cl):''}${a.adres?' · '+esc(a.adres):''}</small></span>
+  <span class="wpp" style="color:${pcol(c.oran)}">${pct(c.oran)}<small>${c.cev}/${c.tot}</small></span>
+  <span class="wpb">${barHTML(c)}<span class="wpg">${c.D?`<i class="g d">${c.D} uygunsuz</i>`:''}${c.K?`<i class="g k">${c.K} kısmen</i>`:''}${c.gec?`<i class="g x">${c.gec} termin geçti</i>`:''}${c.yak?`<i class="g k">${c.yak} yaklaşan</i>`:''}${c.bos?`<i class="g">${c.bos} cevapsız</i>`:`<i class="g u">Tamamlandı</i>`}</span></span></button>
+  <button type="button" class="wph" data-hist="${esc(a.id)}" aria-label="${esc(a.firma||'İşyeri')} denetimleri">${g.list.length>1?`<b>${g.list.length}</b>denetim`:'⋯'}</button></div>`}
+function openAudit(id){curId=id;LS.set('byy_cur',curId);const a=audits[id];go(a.p&&!a.pok?'profil':'kapak')}
+function copyAudit(src){const a=newAudit();a.firma=src.firma||'';a.adres=src.adres||'';a.denetci=src.denetci||'';if(src.p){a.p=JSON.parse(JSON.stringify(src.p));a.pok=true}
+ audits[a.id]=a;curId=a.id;LS.set('byy_cur',curId);touch();go('profil')}
+function wpHist(id){const k=trl(audits[id].firma);const l=Object.values(audits).filter(x=>k?trl(x.firma)===k:x.id===id).sort((x,y)=>(y.tarih||'').localeCompare(x.tarih||''));
+ dialog(`<h3 style="font-size:24px">${esc(audits[id].firma||'İsimsiz işyeri')}</h3><div class="hl">${l.map(a=>{const c=stats(a);return `<button type="button" class="hi" data-o="${esc(a.id)}"><span><b>${esc(fmtD(a.tarih))}</b><small>${esc(a.denetci||'')} · ${c.cev}/${c.tot} cevaplandı · ${c.D} uygunsuz</small></span><b style="color:${pcol(c.oran)}">${pct(c.oran)}</b></button>`}).join('')}</div>
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button class="btn ghost" data-x>Kapat</button><button class="btn red" data-n>${ICON.plus}Bu işyerine yeni denetim</button></div><p class="note">Yeni denetimde işyeri bilgileri ve bina profili hazır gelir; cevaplar boş başlar.</p>`,
+ (o,close)=>{o.querySelector('[data-x]').onclick=close;o.querySelector('[data-n]').onclick=()=>{close();copyAudit(l[0])};o.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{close();openAudit(b.dataset.o)})})}
+async function exportList(){const G=wpFilter(wpGroups());try{setSync('Excel hazırlanıyor…');await loadXLSX()}catch(e){setSync('');toast('Excel kütüphanesi yüklenemedi');return}
+ const wb=XLSX.utils.book_new();const H=['İşyeri','Adres','Kullanım sınıfı','Son denetim','Denetçi','Denetim sayısı','Soru','Cevaplanan','Uygun','Uygun Değil','Kısmen','Uygulaması Yok','Uygunluk %','Termini geçen','Yaklaşan termin'];
+ const rows=G.map(g=>{const a=g.a,c=g.c;return [a.firma||'',a.adres||'',((a.p&&a.p.cls)||[]).map(k=>(CLS.find(x=>x[0]===k)||[,''])[1]).join(', '),fmtD(a.tarih),a.denetci||'',g.list.length,c.tot,c.cev,c.U,c.D,c.K,c.Y,c.oran==null?'':Math.round(c.oran*1000)/10,c.gec,c.yak]});
+ const w=XLSX.utils.aoa_to_sheet([H,...rows]);w['!cols']=[{wch:34},{wch:30},{wch:24},{wch:12},{wch:18},{wch:9},{wch:7},{wch:11},{wch:8},{wch:11},{wch:8},{wch:13},{wch:11},{wch:12},{wch:14}];w['!autofilter']={ref:'A1:O'+(rows.length+1)};XLSX.utils.book_append_sheet(wb,w,'İşyerleri');
+ const s=wpStats(G);const t=XLSX.utils.aoa_to_sheet([['Madde','Kriter','Bölüm','Uygunsuz/kısmen işyeri sayısı'],...Object.entries(s.top).sort((x,y)=>y[1]-x[1]).map(([no,n])=>{const q=QS.find(x=>x.no===no);return [no,q.k,q.secName,n]})]);t['!cols']=[{wch:8},{wch:80},{wch:26},{wch:14}];XLSX.utils.book_append_sheet(wb,t,'Sık Uygunsuzluklar');
+ const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});setSync('');await save('Isyeri_Listesi_'+new Date().toISOString().slice(0,10)+'.xlsx',new Blob([out]))}
+function viewList(){const G=wpGroups();header('Yangın Saha Denetimi',G.length+' işyeri · Bina Yangın Yönetmeliği (2026)');
  const nw=()=>{const a=newAudit();audits[a.id]=a;curId=a.id;LS.set('byy_cur',curId);touch();go('profil')};
- app.querySelector('#nw')?.addEventListener('click',nw);app.querySelector('#nw2')?.addEventListener('click',nw);
+ if(!G.length){app.innerHTML=`<div class="card empty"><h3 style="font-size:26px">Henüz işyeri yok</h3><p class="mut">İlk denetimi başlatın; işyeri bilgilerini ve bina profilini girip sorulara geçin.</p><button class="btn red" id="nw2">${ICON.plus}İlk denetimi başlat</button></div>${listFoot()}`;
+  app.querySelector('#nw2').onclick=nw;bindListFoot();window.scrollTo(0,0);return}
+ const s=wpStats(G);const bandL=[['≥ %90','var(--grn)'],['%75–89','var(--yel)'],['%50–74','#e8730c'],['< %50','var(--red)'],['Başlanmadı','var(--gry)']];
+ app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap"><h2 class="h2" style="margin:0">İşyerleri</h2><span class="row" style="gap:8px"><button class="btn ghost" id="lx">${ICON.xls}Excel</button><button class="btn red" id="nw">${ICON.plus}Yeni denetim</button></span></div>
+ <section class="score ws" aria-label="Genel istatistik">
+  <div class="sc"><b>${s.n}</b><span>İşyeri · ${s.aud} denetim</span></div>
+  <div class="sc big2" style="--c:${pcol(s.avg)}"><b>${pct(s.avg)}</b><span>Ortalama uygunluk</span></div>
+  <div class="sc u"><b>${s.done}</b><span>Tamamlanan denetim</span></div>
+  <div class="sc y"><b>${s.n-s.done}</b><span>Devam eden</span></div>
+  <div class="sc d"><b>${s.D}</b><span>Uygunsuz madde${s.K?' · '+s.K+' kısmen':''}</span></div>
+  <div class="sc d"><b>${s.gecW}</b><span>Termini geçen işyeri (${s.gec} madde)</span></div>
+  <div class="sc k"><b>${s.yak}</b><span>15 gün içinde termin</span></div>
+  <div class="sc"><b>${s.ay}</b><span>Bu ay yapılan denetim</span></div>
+ </section>
+ <details class="wsd" ${matchMedia('(min-width:900px)').matches?'open':''}><summary>Dağılım ve en sık uygunsuzluklar</summary><div class="wsg">
+ <section class="card"><h3 class="h3s">Uygunluk dağılımı</h3><div class="bar" style="height:16px;margin:10px 0 8px">${s.band.map((v,i)=>v?`<i style="width:${v/s.n*100}%;background:${bandL[i][1]}" title="${bandL[i][0]}: ${v}"></i>`:'').join('')}</div>
+  <div class="legend">${bandL.map(([l,c],i)=>`<span><i style="background:${c}"></i>${l}: <b>${s.band[i]}</b></span>`).join('')}</div>
+  ${Object.keys(s.cls).length?`<h3 class="h3s" style="margin-top:14px">Kullanım sınıfları</h3><div class="chips wrap" style="margin-top:6px">${CLS.filter(([k])=>s.cls[k]).map(([k,l])=>`<button class="chip" data-cf="${k}" aria-pressed="${LQ.cls===k}">${esc(l.split(' (')[0])} · ${s.cls[k]}</button>`).join('')}</div>`:''}</section>
+ <section class="card"><h3 class="h3s">En sık uygunsuzluklar</h3>${s.topL.length?`<ol class="topl">${s.topL.map(({q,n})=>`<li><span><b>${q.no}</b> ${esc(q.k)}</span><i>${n} işyeri</i></li>`).join('')}</ol>`:'<p class="mut sm">Henüz uygunsuzluk işaretlenmedi.</p>'}</section></div></details>
+ <div class="lc card"><input class="i" id="lq" type="search" placeholder="İşyeri, adres, denetçi veya sınıf ara" value="${esc(LQ.q)}" autocomplete="off">
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><div class="chips" role="group" aria-label="Filtre" style="padding:0;flex:1">${[['all','Tümü'],['gec','Termini geçen'],['uyg','Uygunsuzluk var'],['dev','Devam eden'],['tam','Tamamlanan']].map(([v,l])=>`<button class="chip" data-lf="${v}" aria-pressed="${LQ.f===v}">${l}</button>`).join('')}</div>
+  <label class="srt">Sırala <select class="i" id="ls">${[['upd','Son güncellenen'],['tar','Denetim tarihi'],['ad','İşyeri adı A–Z'],['dus','Uygunluk (düşükten)'],['uyg','Uygunsuz sayısı'],['gec','Geciken termin']].map(([v,l])=>`<option value="${v}" ${LQ.s===v?'selected':''}>${l}</option>`).join('')}</select></label></div></div>
+ <div id="wl"></div>${listFoot()}`;
+ const draw=()=>{const L=wpFilter(G);const sh=L.slice(0,LQ.lim);const wl=app.querySelector('#wl');
+  wl.innerHTML=`<p class="sm mut" style="margin:4px 2px 8px">${L.length} işyeri${LQ.cls?' · '+esc((CLS.find(x=>x[0]===LQ.cls)||[,''])[1].split(' (')[0]):''}</p>${L.length?`<div class="wps">${sh.map(wpRow).join('')}</div>`:'<div class="card empty" style="padding:24px"><p class="mut" style="margin:0">Bu filtreye uyan işyeri yok.</p></div>'}
+   ${L.length>sh.length?`<button class="btn ghost" id="more" style="width:100%;margin-top:10px">Daha fazla göster (${L.length-sh.length} kaldı)</button>`:''}`;
+  wl.querySelector('#more')?.addEventListener('click',()=>{LQ.lim+=60;draw()})};
+ app.querySelector('#wl').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)return openAudit(o.dataset.open);const h=e.target.closest('[data-hist]');if(h)wpHist(h.dataset.hist)});
+ const lq=app.querySelector('#lq');lq.addEventListener('input',()=>{LQ.q=lq.value;LQ.lim=40;draw()});
+ app.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{LQ.f=b.dataset.lf;LQ.lim=40;app.querySelectorAll('[data-lf]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+ app.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{LQ.cls=LQ.cls===b.dataset.cf?'':b.dataset.cf;LQ.lim=40;app.querySelectorAll('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cf===LQ.cls));draw()});
+ app.querySelector('#ls').onchange=e=>{LQ.s=e.target.value;draw()};
+ app.querySelector('#nw').onclick=nw;app.querySelector('#lx').onclick=exportList;bindListFoot();draw();window.scrollTo(0,0)}
+function listFoot(){return ` <p class="note">Denetimler ve fotoğraflar bu cihazın tarayıcısında saklanır. Başka cihaza taşımak veya yedeklemek için yedek dosyası kullanın.</p><div class="row" style="margin-top:8px"><button class="btn ghost" id="bk">Yedek al</button><button class="btn ghost" id="rs">Yedekten yükle</button></div><p class="note"></p>`}
+function bindListFoot(){
  app.querySelector('#bk').onclick=async()=>{setSync('Yedek hazırlanıyor…');const d=new Date().toISOString().slice(0,10);const files={};for(const a of Object.values(audits))for(const f of allFiles(a))if(f.fid){try{const b=await IDB.fget(f.fid);if(b)files[f.fid]=await blobURL(b)}catch(e){}}
   setSync('Bu cihazda kayıtlı');save('Yangin_Denetim_Yedek_'+d+'.json',JSON.stringify({app:'yangin-saha-denetimi',v:2,audits:Object.values(audits),files}))};
- app.querySelector('#rs').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{try{const j=JSON.parse(await i.files[0].text());let n=0;for(const [k,u] of Object.entries(j.files||{})){try{await IDB.fput(k,await (await fetch(u)).blob())}catch(e){}}for(const x of (j.audits||[])){if(!x||!x.id||!x.ans)continue;if(!audits[x.id]||audits[x.id].updated<x.updated){audits[x.id]=x;await IDB.put(x);n++}}toast(n+' denetim yüklendi');viewList()}catch(e){toast('Yedek dosyası okunamadı')}};i.click()};
- app.querySelectorAll('.aud').forEach(el=>{const open=()=>{curId=el.dataset.id;LS.set('byy_cur',curId);go(audits[curId].p&&!audits[curId].pok?'profil':'kapak')};el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter')open()}});
- window.scrollTo(0,0)}
+ app.querySelector('#rs').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{try{const j=JSON.parse(await i.files[0].text());let n=0;for(const [k,u] of Object.entries(j.files||{})){try{await IDB.fput(k,await (await fetch(u)).blob())}catch(e){}}for(const x of (j.audits||[])){if(!x||!x.id||!x.ans)continue;if(!audits[x.id]||audits[x.id].updated<x.updated){audits[x.id]=x;await IDB.put(x);n++}}toast(n+' denetim yüklendi');viewList()}catch(e){toast('Yedek dosyası okunamadı')}};i.click()};}
+
 
 const FIELDS=[['firma','Firma / Bina adı'],['adres','Adres'],['sinif','Bina kullanım sınıfı'],['yuk','Yapı yüksekliği (m)'],['alan','Yapı inşaat alanı (m²)'],['tarih','Denetim tarihi','date'],['denetci','Denetimi yapan']];
 function viewCover(){const a=cur();const c=stats(a);header(a.firma||'İsimsiz denetim','Kapak · '+c.cev+'/'+c.tot+' cevaplandı');
